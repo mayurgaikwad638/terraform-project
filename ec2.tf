@@ -27,49 +27,7 @@ resource "aws_security_group" "private-sg" {
   }
 }
 
-resource "aws_instance" "private1" {
-  ami                    = var.amiid_t3micro
-  instance_type          = var.instance_type_t3micro
-  subnet_id              = aws_subnet.project1-private1.id
-  vpc_security_group_ids = [aws_security_group.private-sg.id]
-  key_name               = "aws_login"
 
-  user_data = <<-EOF
-              #!/bin/bash
-              apt update -y
-              apt install -y apache2
-              systemctl enable apache2
-              systemctl start apache2
-              echo "<h1>This is Private Web Server 1 - $(hostname)</h1>" > /var/www/html/index.html
-              EOF
-}
 
-resource "aws_instance" "private2" {
-  ami                    = var.amiid_t3micro
-  instance_type          = var.instance_type_t3micro
-  subnet_id              = aws_subnet.project1-private2.id
-  key_name               = "aws_login"
-  vpc_security_group_ids = [aws_security_group.private-sg.id]
 
-  user_data = <<-EOF
-              #!/bin/bash
-              apt update -y
-              apt install -y apache2
-              systemctl enable apache2
-              systemctl start apache2
-              echo "<h1>This is Private Web Server 2 - $(hostname)</h1>" > /var/www/html/index.html
-              EOF
-}
-
-resource "aws_lb_target_group_attachment" "tg_attach_1" {
-  target_group_arn = aws_lb_target_group.project1-target-grp.arn
-  target_id        = aws_instance.private1.id
-  port             = 80
-}
-
-resource "aws_lb_target_group_attachment" "tg_attach_2" {
-  target_group_arn = aws_lb_target_group.project1-target-grp.arn
-  target_id        = aws_instance.private2.id
-  port             = 80
-}
 
