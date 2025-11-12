@@ -117,7 +117,7 @@ resource "aws_instance" "project1_nat_instance" {
     echo 1 > /proc/sys/net/ipv4/ip_forward
 
     # Configure NAT using iptables
-    iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE
+    iptables -t nat -A POSTROUTING -o ens5 -j MASQUERADE
 
     # Persist settings
     yum install -y iptables-services
